@@ -286,6 +286,18 @@ else
     ${CONFOPTS}"
 fi
 
+# We build a serial only Trilinos version on the host, which lets Trilinos assume it
+# is not used by multiple threads. This is not correct for our case, deal.II
+# may still use multiple threads to access Trilinos and in particular Kokkos objects.
+# Disable the non thread-safe single-threaded optimizations.
+# Note that this is needed to configure the Trilinos-bundled Kokkos the same way
+# as the stand-alone Kokkos that candi can install alternatively.
+if [ ${TRILINOS_MAJOR_VERSION} = "DEV" -o ${TRILINOS_MAJOR_VERSION} > "15" ]; then
+    CONFOPTS="\
+    -D Kokkos_ENABLE_ATOMICS_BYPASS:BOOL=OFF \
+    ${CONFOPTS}"
+fi
+
 #########################################################################
 # General Trilinos configuration
 
